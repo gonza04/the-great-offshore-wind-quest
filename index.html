@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Great Offshore Wind Quest</title>
+<meta name="description" content="Demo educativo gratuito para ingenieros y analistas de viento: diseña parques eólicos offshore en español o inglés.">
+<meta name="theme-color" content="#0b1b33">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Great Offshore Wind Quest">
+<meta property="og:description" content="Demo educativo gratuito para ingenieros y analistas de viento: diseña parques eólicos offshore en español o inglés.">
+<meta property="og:url" content="https://gonza04.github.io/viento-y-mar-juego/">
+<meta property="og:image" content="https://gonza04.github.io/viento-y-mar-juego/assets/promo.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1536">
+<meta property="og:image:height" content="1024">
+<meta property="og:image:alt" content="The Great Offshore Wind Quest: juego educativo de diseño de parques eólicos marinos.">
+<link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+<div id="app">
+  <div class="language">
+    <label for="language" data-es="Idioma" data-en="Language">Idioma</label>
+    <select id="language"><option value="es">Español</option><option value="en">English</option></select>
+  </div>
+
+  <section id="menu">
+    <h1>The Great Offshore Wind Quest</h1>
+    <p class="sub" data-es="Diseña parques eólicos offshore · Demo educativo para ingenieros y analistas de viento" data-en="Design offshore wind farms · Educational demo for engineers and wind analysts">Diseña parques eólicos offshore · Demo educativo para ingenieros y analistas de viento</p>
+    <h2 data-es="Campañas" data-en="Campaigns">Campañas</h2>
+    <div id="levelList"></div>
+    <details open>
+      <summary data-es="¿Cómo se juega?" data-en="How to play">¿Cómo se juega?</summary>
+      <ul>
+        <li data-es="Turbinas de 15 MW: colócalas dentro del polígono, separadas al menos 5 diámetros (1.200 m)." data-en="15 MW turbines: place them inside the boundary, at least 5 rotor diameters (1,200 m) apart."></li>
+        <li data-es="En las campañas de rediseño, usa Borrar para retirar las turbinas marcadas y vuelve a colocar las necesarias. Los cables conectados se eliminan; cada turbina colocada cuesta 21 M€." data-en="In redesign campaigns, use Erase to remove marked turbines and place replacements. Attached cables are removed; each turbine placed costs 21 M€."></li>
+        <li data-es="Las primeras campañas empiezan con 1 o 2 cables amarillos de 60 MW; el parque de la última ya está conectado. Conecta todas las turbinas; haz clic en un cable para cambiar su sección o usa Borrar para eliminarlo." data-en="The first campaigns start with 1 or 2 yellow 60 MW cables; the final farm is already connected. Connect every turbine; click a cable to change its size or use Erase to remove it."></li>
+        <li data-es="Sin sobrecargas: un cable no puede transportar más MW que su capacidad." data-en="Avoid overloads: a cable cannot carry more MW than its capacity."></li>
+        <li data-es="Estelas: modelo Jensen–Park2 simplificado, incluidas las del parque vecino. El viento cambia cada mes." data-en="Wakes: simplified Jensen–Park2 model, including the neighboring farm. Wind changes each month."></li>
+        <li data-es="Pulsa SIMULAR AÑO y cumple los objetivos de la campaña." data-en="Press SIMULATE YEAR and meet the campaign goals."></li>
+      </ul>
+    </details>
+    <p class="foot" data-es="Juego gratuito · guarda idioma y progreso en este dispositivo · no envía datos." data-en="Free game · saves language and progress on this device · sends no data.">Juego gratuito · guarda idioma y progreso en este dispositivo · no envía datos.</p>
+  </section>
+
+  <section id="game" hidden>
+    <header>
+      <button id="btnMenu" class="btn small" data-es="◀ MENÚ" data-en="◀ MENU">◀ MENÚ</button>
+      <div><h2 id="lvlName"></h2><p id="lvlBrief"></p></div>
+    </header>
+    <div class="row">
+      <div class="mapwrap">
+        <div class="rotation">
+          <span data-es="Rotar vista" data-en="Rotate view">Rotar vista</span>
+          <button id="rotateLeft" class="btn small" data-es="↶ Izquierda" data-en="↶ Left">↶ Izquierda</button>
+          <button id="rotateRight" class="btn small" data-es="↷ Derecha" data-en="↷ Right">↷ Derecha</button>
+          <div class="zoomControls">
+            <span data-es="Zoom" data-en="Zoom">Zoom</span>
+            <button id="zoomOut" class="btn small" data-es="− Alejar" data-en="− Zoom out">− Alejar</button>
+            <output id="zoomLevel" aria-live="polite">100%</output>
+            <button id="zoomIn" class="btn small" data-es="+ Acercar" data-en="+ Zoom in">+ Acercar</button>
+            <button id="zoomReset" class="btn small" data-es="Ajustar" data-en="Reset">Ajustar</button>
+          </div>
+        </div>
+        <canvas id="map" width="480" height="300"></canvas>
+        <div class="legend" data-es="Marcas: violeta = parque vecino; amarillo = nueva; celeste = se puede retirar; rojo = en zona de sedimentos." data-en="Markers: purple = neighboring farm; yellow = new; cyan = removable; red = in sediment zone."></div>
+        <div id="hint"></div></div>
+      <aside>
+        <h3 data-es="Herramientas" data-en="Tools">Herramientas</h3>
+        <div class="tools">
+          <button class="btn tool" data-tool="turbine"><span data-es="⛯ Turbina 15 MW" data-en="⛯ 15 MW turbine">⛯ Turbina 15 MW</span> <span id="left"></span></button>
+          <button class="btn tool" data-tool="cable" data-es="〰 Cable" data-en="〰 Cable">〰 Cable</button>
+          <button class="btn tool" data-tool="erase" data-es="✖ Borrar" data-en="✖ Erase">✖ Borrar</button>
+        </div>
+        <p class="turbine-info">15 MW · Ø 240 m · 21 M€</p>
+        <h3 data-es="Sección de cable" data-en="Cable size">Sección de cable</h3>
+        <div id="cableTypes"></div>
+        <h3 data-es="Objetivos" data-en="Goals">Objetivos</h3>
+        <ul id="goals"></ul>
+        <h3><span data-es="Rosa de vientos" data-en="Wind rose">Rosa de vientos</span> <small data-es="(clic: ver estelas)" data-en="(click: view wakes)">(clic: ver estelas)</small></h3>
+        <canvas id="rose" width="150" height="150"></canvas>
+        <h3 data-es="Resultados mensuales" data-en="Monthly results">Resultados mensuales</h3>
+        <div id="charts">
+          <div class="chart"><span data-es="Viento medio (m/s)" data-en="Mean wind speed (m/s)">Viento medio (m/s)</span><canvas id="chartWind" width="300" height="90"></canvas></div>
+          <div class="chart"><span data-es="Producción (GWh)" data-en="Production (GWh)">Producción (GWh)</span><canvas id="chartEnergy" width="300" height="90"></canvas></div>
+          <div class="chart"><span data-es="Pérdida por estela (%)" data-en="Wake loss (%)">Pérdida por estela (%)</span><canvas id="chartWake" width="300" height="90"></canvas></div>
+        </div>
+        <div class="actions">
+          <button id="btnPlay" class="btn big">▶ SIMULAR AÑO</button>
+          <button id="btnReset" class="btn small" data-es="↺ Reiniciar" data-en="↺ Reset">↺ Reiniciar</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <div id="modal" hidden><div class="box"><h2 id="mTitle"></h2><div id="mBody"></div><div id="mBtns"></div></div></div>
+</div>
+<script src="game.js?v=11"></script>
+</body>
+</html>
